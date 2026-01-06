@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHANG VIP - Manage Users</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root { --primary: #f72585; --secondary: #4cc9f0; --dark-bg: #0f0f1a; --card-bg: rgba(255, 255, 255, 0.05); }
+    body { font-family: 'Poppins', sans-serif; background: var(--dark-bg); color: white; margin: 0; }
+    .header { background: rgba(0,0,0,0.5); padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; position: fixed; top:0; width: 100%; z-index: 1000; backdrop-filter: blur(10px); }
+    .khang-logo b { color: var(--primary); } .khang-logo span { color: var(--secondary); }
+    .main-content { padding: 100px 20px 20px; max-width: 1200px; margin: auto; }
+    .card { background: var(--card-bg); border-radius: 15px; padding: 20px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1); }
+    .user-card { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid var(--secondary); display: flex; justify-content: space-between; align-items: center; }
+    .btn { padding: 8px 15px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+    .btn-danger { background: var(--primary); color: white; }
+    .btn-success { background: var(--secondary); color: black; }
+    table { width: 100%; color: white; border-collapse: collapse; }
+    th { color: var(--secondary); text-align: left; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="khang-logo" style="font-size: 20px; font-weight: 800;"><b>KHANG</b> <span>VIP</span></div>
+    <a href="index.html" style="color: white; text-decoration: none;"><i class="fas fa-home"></i></a>
+  </header>
+
+  <main class="main-content">
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; border-left: 5px solid var(--secondary);">
+      <div>
+        <h3 id="statusText">Checking Link Status...</h3>
+        <p style="font-size: 12px; color: #aaa;">Public Trial Generator Link</p>
+      </div>
+      <button id="toggleBtn" onclick="controlLink()" class="btn btn-success">TOGGLE</button>
+    </div>
+
+    <div class="card">
+      <h2 style="color: var(--secondary); margin-bottom: 20px;"><i class="fas fa-crown"></i> Paid Users</h2>
+      <div id="userList">Loading...</div>
+    </div>
+
+    <div class="card" style="border-top: 3px solid var(--primary);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="color: var(--primary);"><i class="fas fa-hourglass-half"></i> Trial Manager</h2>
+        <button class="btn btn-danger" onclick="clearAllTrials()"><i class="fas fa-trash"></i> CLEAR ALL</button>
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead><tr><th>User</th><th>Password</th><th>Expiry</th><th>Action</th></tr></thead>
+          <tbody id="trialListBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { ref, get, update, remove, onValue } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+    // Toggle Link
+    onValue(ref(db, 'settings/public_gen'), (snap) => {
+        const status = snap.val() || "off";
+        const btn = document.getElementById('toggleBtn');
+        const txt = document.getElementById('statusText');
+        if(status === "on") {
+            btn.className = "btn btn-danger"; btn.innerText = "TURN OFF LINK";
+            txt.innerText = "Link is ACTIVE"; txt.style.color = "var(--secondary)";
+        } else {
+            btn.className = "btn btn-success"; btn.innerText = "TURN ON LINK";
+            txt.innerText = "Link is CLOSED"; txt.style.color = "var(--primary)";
+        }
+    });
+
+    window.controlLink = async () => {
+        const snap = await get(ref(db, 'settings/public_gen'));
+        const next = (snap.val() === "on") ? "off" : "on";
+        await update(ref(db, 'settings'), { public_gen: next });
+    };
+
+    // Load Paid Users
+    onValue(ref(db, "userinfo"), (snapshot) => {
+        const list = document.getElementById('userList');
+        list.innerHTML = '';
+        if (snapshot.exists()) {
+            Object.entries(snapshot.val()).forEach(([name, user]) => {
+                if(user.type === "trial" || name.startsWith("TRIAL-")) return;
+                list.innerHTML += `
+                <div class="user-card">
+                    <div><b>${name}</b><br><small style="color:#aaa">Expires: ${user.validity}</small></div>
+                    <button class="btn btn-danger" onclick="deleteUser('${name}')"><i class="fas fa-user-minus"></i></button>
+                </div>`;
+            });
+        }
+    });
+
+    // Load Trials
+    onValue(ref(db, 'trial_users'), (snapshot) => {
+        const body = document.getElementById('trialListBody');
+        body.innerHTML = "";
+        snapshot.forEach((child) => {
+            const val = child.val();
+            body.innerHTML += `<tr><td>${val.username}</td><td>${val.password}</td><td style="color:var(--primary)">${val.validity}</td><td><button class="btn btn-danger" style="padding:5px" onclick="deleteTrial('${child.key}')">X</button></td></tr>`;
+        });
+    });
+
+    window.deleteUser = async (n) => { if(confirm(`Delete ${n}?`)) await remove(ref(db, `userinfo/${n}`)); };
+    window.deleteTrial = async (n) => { if(confirm(`Delete Trial ${n}?`)) { await remove(ref(db, `trial_users/${n}`)); await remove(ref(db, `userinfo/${n}`)); } };
+    window.clearAllTrials = async () => {
+        if(confirm("Clear All Trials?")) {
+            const snap = await get(ref(db, 'trial_users'));
+            if(snap.exists()) {
+                for(let k in snap.val()) await remove(ref(db, `userinfo/${k}`));
+                await remove(ref(db, 'trial_users'));
+            }
+        }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHANG VIP - Add User</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root { --primary: #f72585; --secondary: #4cc9f0; --dark-bg: #0f0f1a; --card-bg: rgba(255, 255, 255, 0.05); }
+    body { font-family: 'Poppins', sans-serif; background: var(--dark-bg); color: white; padding: 20px; }
+    .card { background: var(--card-bg); padding: 30px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); max-width: 500px; margin: auto; }
+    .form-control { width: 100%; padding: 12px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: white; margin-bottom: 15px; box-sizing: border-box; }
+    .btn-add { width: 100%; background: linear-gradient(45deg, var(--primary), #b5179e); border: none; padding: 15px; color: white; border-radius: 10px; font-weight: bold; cursor: pointer; }
+    label { color: var(--secondary); font-size: 13px; margin-bottom: 5px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="text-align:center; color: var(--primary); margin-bottom: 25px;">CREATE PREMIUM KEY</h2>
+    
+    <label>Username</label>
+    <input type="text" id="user" class="form-control" placeholder="Enter Username">
+    
+    <label>Password</label>
+    <input type="text" id="pass" class="form-control" placeholder="Enter Password">
+    
+    <label>Validity (Expiry Date & Time)</label>
+    <input type="datetime-local" id="valid" class="form-control">
+    
+    <label>Device Access</label>
+    <select id="access" class="form-control">
+        <option value="1">1 Device Only</option>
+        <option value="∞">Unlimited Devices</option>
+    </select>
+
+    <button id="addBtn" class="btn-add">GENERATE PREMIUM USER</button>
+    <br><br>
+    <center><a href="index.html" style="color: var(--secondary); text-decoration: none; font-size: 14px;">Back to Dashboard</a></center>
+  </div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { ref, set } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+    document.getElementById('addBtn').onclick = () => {
+        const u = document.getElementById('user').value;
+        const p = document.getElementById('pass').value;
+        const v = document.getElementById('valid').value;
+        const a = document.getElementById('access').value;
+
+        if(!u || !p || !v) return alert("Fill all fields!");
+
+        // Format date to DD-MM-YYYY HH:mm
+        const d = new Date(v);
+        const fmt = `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        
+        set(ref(db, `userinfo/${u}`), {
+            username: u, password: p, validity: fmt, access: a, 
+            status: "active", device: "null", type: "paid", rgtime: new Date().toLocaleString()
+        }).then(() => {
+            alert("Premium User Created!");
+            location.href = "dashboard.html";
+        });
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHANG VIP - Premium Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* Premium Color Palette */
+    :root {
+      --primary: #f72585; /* Pink/Red KHANG Color */
+      --secondary: #4cc9f0; /* Sky Blue VIP Color */
+      --dark-bg: #0f0f1a;
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --text-white: #ffffff;
+      --text-gray: #a0a0a0;
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--dark-bg);
+      color: var(--text-white);
+      overflow-x: hidden;
+    }
+
+    /* Modern Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--dark-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+    /* Header Styles */
+    .header {
+      background: rgba(15, 15, 26, 0.8);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 12px 20px;
+      position: fixed;
+      top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .logo-area { display: flex; align-items: center; gap: 15px; }
+    
+    .khang-logo {
+      font-size: 22px; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .khang-logo b { color: var(--primary); text-shadow: 0 0 10px rgba(247, 37, 133, 0.5); }
+    .khang-logo span { color: var(--secondary); }
+
+    /* Sidebar Styles */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 260px;
+      background: #161625; padding-top: 80px; transition: 0.4s;
+      z-index: 900; border-right: 1px solid var(--glass-border);
+    }
+    .sidebar.active { left: -260px; }
+
+    .sidebar-menu { list-style: none; }
+    .sidebar-link {
+      display: flex; align-items: center; padding: 15px 25px;
+      color: var(--text-gray); text-decoration: none; transition: 0.3s; gap: 12px;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+      color: var(--text-white); background: rgba(247, 37, 133, 0.1);
+      border-left: 4px solid var(--primary);
+    }
+
+    /* Main Content */
+    .main-content { margin-left: 260px; padding: 100px 30px 30px; transition: 0.4s; }
+    .main-content.full-width { margin-left: 0; }
+
+    /* Stats Cards - Glassmorphism */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;
+    }
+    .stat-card {
+      background: var(--card-bg); border: 1px solid var(--glass-border);
+      padding: 25px; border-radius: 20px; position: relative;
+      transition: 0.3s; overflow: hidden;
+    }
+    .stat-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+    .stat-card h3 { color: var(--text-gray); font-size: 14px; margin-bottom: 10px; }
+    .stat-card p { font-size: 28px; font-weight: 700; }
+    .stat-icon {
+      position: absolute; right: 20px; bottom: 20px; font-size: 40px;
+      color: var(--primary); opacity: 0.2;
+    }
+
+    /* Quick Actions Area */
+    .quick-actions {
+      display: flex; gap: 15px; margin: 30px 0; flex-wrap: wrap;
+    }
+    .action-btn {
+      background: var(--card-bg); border: 1px solid var(--glass-border);
+      color: white; padding: 12px 20px; border-radius: 12px;
+      cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.3s;
+      text-decoration: none; font-size: 14px;
+    }
+    .action-btn:hover { background: var(--primary); border-color: var(--primary); }
+
+    /* User Cards Area */
+    .card {
+      background: var(--card-bg); border-radius: 20px; padding: 25px;
+      margin-top: 20px; border: 1px solid var(--glass-border);
+    }
+    .user-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;
+    }
+    .user-card {
+      background: rgba(0,0,0,0.3); border-radius: 15px; padding: 20px;
+      border: 1px solid var(--glass-border); transition: 0.3s;
+    }
+    .user-card:hover { border-color: var(--secondary); }
+    .status-badge {
+      font-size: 10px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase;
+    }
+    .status-active { background: rgba(76, 201, 240, 0.2); color: var(--secondary); }
+    .status-inactive { background: rgba(247, 37, 133, 0.2); color: var(--primary); }
+
+    /* Maintenance Overlay */
+    .maintenance-overlay {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      background: var(--dark-bg); z-index: 9999; display: flex;
+      flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { left: -260px; }
+      .sidebar.active { left: 0; }
+      .main-content { margin-left: 0; padding: 90px 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo-area">
+      <button class="action-btn" id="sidebarToggle" style="padding: 8px 12px;">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="khang-logo"><b>KHANG</b> <span>VIP</span></div>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <i class="fas fa-bell" style="color: var(--text-gray);"></i>
+        <div style="width: 35px; height: 35px; border-radius: 50%; background: var(--primary); display: flex; justify-content: center; align-items: center; font-weight: bold;">K</div>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="index.html" class="sidebar-link active"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+      <li><a href="admin.html" class="sidebar-link"><i class="fas fa-user-plus"></i> <span>Add Premium User</span></a></li>
+      <li><a href="dashboard.html" class="sidebar-link"><i class="fas fa-users-cog"></i> <span>Manage Users</span></a></li>
+      <li><a href="manage-resellers.html" class="sidebar-link"><i class="fas fa-user-tie"></i> <span>Manage Resellers</span></a></li>
+      <li><a href="trial.html" class="sidebar-link"><i class="fas fa-clock"></i> <span>Trial Generator</span></a></li>
+      <li><a href="settings.html" class="sidebar-link"><i class="fas fa-sliders-h"></i> <span>System Settings</span></a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    
+    <div class="quick-actions">
+        <a href="admin.html" class="action-btn"><i class="fas fa-plus"></i> New User</a>
+        <a href="https://t.me/Khangvip05" target="_blank" class="action-btn" style="border-color: #0088cc;"><i class="fab fa-telegram-plane"></i> Support Group</a>
+        <div class="action-btn" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Refresh Data</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>TOTAL CLIENTS</h3>
+        <p id="totalUsers">0</p>
+        <i class="fas fa-users stat-icon"></i>
+      </div>
+      <div class="stat-card">
+        <h3>ACTIVE KEYS</h3>
+        <p id="activeUsers" style="color: var(--secondary);">0</p>
+        <i class="fas fa-shield-alt stat-icon"></i>
+      </div>
+      <div class="stat-card">
+        <h3>EXPIRED/INACTIVE</h3>
+        <p id="inactiveUsers" style="color: var(--primary);">0</p>
+        <i class="fas fa-user-times stat-icon"></i>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom: 20px; font-size: 18px; color: var(--secondary);"><i class="fas fa-list"></i> Recent Active Users</h2>
+      <div id="userList" class="user-list">
+        <div class="loading"><i class="fas fa-circle-notch fa-spin"></i> Loading KHANG VIP Database...</div>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="maintenanceOverlay" class="maintenance-overlay" style="display: none;">
+    <h1 style="color: var(--primary); font-size: 40px; margin-bottom: 10px;">KHANG VIP</h1>
+    <h2 style="margin-bottom: 20px;">SYSTEM MAINTENANCE</h2>
+    <p style="color: var(--text-gray); max-width: 400px;">We are upgrading our servers for better security. Please wait.</p>
+    <br>
+    <i class="fas fa-tools fa-3x" style="color: var(--secondary);"></i>
+  </div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { ref, onValue } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+    // Toggle sidebar
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      mainContent.classList.toggle('full-width');
+    });
+
+    // Check Maintenance
+    onValue(ref(db, 'settings/maintenanceMode'), (snap) => {
+      if (snap.val()) {
+        document.getElementById('maintenanceOverlay').style.display = 'flex';
+      } else {
+        document.getElementById('maintenanceOverlay').style.display = 'none';
+        loadKHANGData();
+      }
+    });
+
+    function loadKHANGData() {
+      onValue(ref(db, 'userinfo/'), (snap) => {
+        const data = snap.val();
+        let stats = { total: 0, active: 0, inactive: 0 };
+        const listEl = document.getElementById('userList');
+        listEl.innerHTML = '';
+
+        if (data) {
+          Object.entries(data).forEach(([name, user]) => {
+            stats.total++;
+            user.status === 'active' ? stats.active++ : stats.inactive++;
+
+            const card = document.createElement('div');
+            card.className = 'user-card';
+            card.innerHTML = `
+              <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                <span style="font-weight:600;">${name}</span>
+                <span class="status-badge ${user.status === 'active' ? 'status-active' : 'status-inactive'}">${user.status}</span>
+              </div>
+              <div style="font-size:12px; color:var(--text-gray);">
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                    <span>Expiry:</span> <span style="color:white;">${user.validity || 'N/A'}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Registered:</span> <span style="color:white;">${user.rgtime || 'N/A'}</span>
+                </div>
+              </div>
+            `;
+            listEl.appendChild(card);
+          });
+        } else {
+          listEl.innerHTML = '<p style="grid-column: 1/-1; text-align:center;">No Users Found</p>';
+        }
+
+        document.getElementById('totalUsers').textContent = stats.total;
+        document.getElementById('activeUsers').textContent = stats.active;
+        document.getElementById('inactiveUsers').textContent = stats.inactive;
+      });
+    }
+  </script>
+</body>
+</html>
